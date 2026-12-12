@@ -1,3 +1,4 @@
+
 # app.py
 # -*- coding: utf-8 -*-
 """
@@ -460,4 +461,29 @@ with tab3:
             color_discrete_map={"Forme": "#10b981", "Fatigue": "#ef4444"}
         )
         fig_bar.update_layout(
-            plot_bgcolor="rgba(15, 23, 42, 0.6
+            plot_bgcolor="rgba(15, 23, 42, 0.6)",
+            paper_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#f8fafc"),
+            xaxis_title="",
+            yaxis_title="Pourcentage (%)",
+            legend_title="Indicateur"
+        )
+        st.plotly_chart(fig_bar, use_container_width=True)
+
+# --- TAB 4 : BASE EFFECTIF & EXPORT ---
+with tab4:
+    st.subheader("📋 Statistiques Complètes de l'Effectif")
+    st.dataframe(
+        df_filtre.style.background_gradient(subset=["Note", "Forme"], cmap="Greens")
+                       .background_gradient(subset=["Fatigue"], cmap="Reds"),
+        use_container_width=True,
+        height=420
+    )
+
+    csv_data = df_filtre.to_csv(index=False).encode("utf-8-sig")
+    st.download_button(
+        label="📥 Télécharger le Rapport Tactique (CSV)",
+        data=csv_data,
+        file_name="rapport_tactique_football.csv",
+        mime="text/csv"
+    )
