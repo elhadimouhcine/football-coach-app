@@ -2,113 +2,283 @@
 # -*- coding: utf-8 -*-
 import streamlit as st
 import pandas as pd
-import plotly.express as px
 import plotly.graph_objects as go
 
+# -------------------------------------------------------------------------
+# 1. CONFIGURATION & STYLE ULTRA-CLEAN (MODERNE & INTUITIF)
+# -------------------------------------------------------------------------
 st.set_page_config(
-    page_title="TactiCore Pro | Aide à la Décision Coach",
+    page_title="CoachVision Pro | Assistant Tactique",
     page_icon="⚽",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="collapsed"
 )
 
 st.markdown("""
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-    html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
-    .stApp { background: radial-gradient(circle at top right, #0f172a, #090d16); color: #f8fafc; }
-    [data-testid="stSidebar"] { background-color: #0b1120; border-right: 1px solid #1e293b; }
-    .hero-header {
-        background: linear-gradient(135deg, #064e3b 0%, #0f172a 60%, #1e1b4b 100%);
-        padding: 24px 30px; border-radius: 16px;
-        border: 1px solid rgba(16, 185, 129, 0.3);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); margin-bottom: 24px;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] {
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    .hero-title {
-        font-size: 2rem; font-weight: 800;
-        background: linear-gradient(90deg, #34d399, #38bdf8);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 0;
+
+    /* Fond sombre élégant */
+    .stApp {
+        background: linear-gradient(160deg, #090d16 0%, #111827 50%, #090d16 100%);
+        color: #f8fafc;
     }
-    .hero-subtitle { color: #94a3b8; font-size: 0.95rem; margin-top: 6px; }
-    .kpi-card {
-        background: rgba(30, 41, 59, 0.6); backdrop-filter: blur(10px);
-        border: 1px solid rgba(148, 163, 184, 0.15); border-radius: 14px;
-        padding: 18px 20px; transition: transform 0.2s ease, border-color 0.2s ease;
+
+    /* Masquer les éléments superflus de Streamlit */
+    #MainMenu {visibility: hidden;}
+    footer {visibility: hidden;}
+
+    /* Bannière d'accueil */
+    .top-banner {
+        background: linear-gradient(120deg, rgba(16, 185, 129, 0.18), rgba(59, 130, 246, 0.15));
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 20px;
+        padding: 22px 28px;
+        margin-bottom: 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
     }
-    .kpi-card:hover { transform: translateY(-3px); border-color: #10b981; }
-    .kpi-label { color: #94a3b8; font-size: 0.82rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    .kpi-value { font-size: 1.85rem; font-weight: 800; color: #f8fafc; margin: 6px 0; }
-    .kpi-delta { font-size: 0.82rem; color: #34d399; font-weight: 600; }
-    .alert-box { padding: 14px 18px; border-radius: 12px; margin-bottom: 10px; font-size: 0.92rem; border-left: 4px solid; }
-    .alert-danger { background: rgba(239, 68, 68, 0.12); border-color: #ef4444; color: #fecaca; }
-    .alert-warning { background: rgba(245, 158, 11, 0.12); border-color: #f59e0b; color: #fde68a; }
-    .alert-success { background: rgba(16, 185, 129, 0.12); border-color: #10b981; color: #a7f3d0; }
-    .stTabs [data-baseweb="tab-list"] { gap: 8px; background-color: rgba(15, 23, 42, 0.8); padding: 6px; border-radius: 12px; border: 1px solid #1e293b; }
-    .stTabs [data-baseweb="tab"] { border-radius: 8px; color: #94a3b8; font-weight: 600; padding: 8px 18px; }
-    .stTabs [aria-selected="true"] { background: linear-gradient(90deg, #059669, #0284c7) !important; color: #ffffff !important; }
+    .app-name {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.02em;
+        margin: 0;
+    }
+    .app-desc {
+        color: #94a3b8;
+        font-size: 0.92rem;
+        margin: 4px 0 0 0;
+    }
+    .status-pill {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        border: 1px solid #10b981;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 700;
+    }
+
+    /* Cartes Statistiques Simples */
+    .stat-box {
+        background: rgba(30, 41, 59, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 16px;
+        padding: 16px 20px;
+        text-align: center;
+    }
+    .stat-title {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+    .stat-num {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-top: 4px;
+    }
+
+    /* Cartes Joueurs Cliquables/Visuelles */
+    .player-card {
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        border-radius: 14px;
+        padding: 12px 16px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .badge-ok {
+        background: rgba(16, 185, 129, 0.2);
+        color: #34d399;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    .badge-warn {
+        background: rgba(239, 68, 68, 0.2);
+        color: #f87171;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    /* Boutons Radio Horizontaux Stylisés */
+    div[role="radiogroup"] {
+        background: rgba(15, 23, 42, 0.8);
+        padding: 8px 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
 </style>
 """, unsafe_allow_html=True)
 
-@st.cache_data
-def charger_effectif():
-    data = [
-        {"Num": 1,  "Joueur": "Yassine Bounou",     "Poste": "Gardien",   "Note": 8.4, "Forme": 94, "Fatigue": 18, "Buts": 0,  "Passes_D": 0,  "Distance_km": 5.2,  "Vitesse_max": 24.5, "Passes_reussies": 88, "Duels_gagnes": 78, "Statut": "Titulaire"},
-        {"Num": 2,  "Joueur": "Achraf Hakimi",      "Poste": "Défenseur", "Note": 8.7, "Forme": 91, "Fatigue": 42, "Buts": 4,  "Passes_D": 7,  "Distance_km": 11.8, "Vitesse_max": 35.4, "Passes_reussies": 86, "Duels_gagnes": 71, "Statut": "Titulaire"},
-        {"Num": 5,  "Joueur": "Nayef Aguerd",       "Poste": "Défenseur", "Note": 7.9, "Forme": 86, "Fatigue": 35, "Buts": 2,  "Passes_D": 1,  "Distance_km": 10.1, "Vitesse_max": 31.2, "Passes_reussies": 91, "Duels_gagnes": 82, "Statut": "Titulaire"},
-        {"Num": 6,  "Joueur": "Romain Saïss",       "Poste": "Défenseur", "Note": 7.6, "Forme": 79, "Fatigue": 68, "Buts": 1,  "Passes_D": 0,  "Distance_km": 9.6,  "Vitesse_max": 29.8, "Passes_reussies": 89, "Duels_gagnes": 79, "Statut": "Titulaire"},
-        {"Num": 3,  "Joueur": "Noussair Mazraoui",  "Poste": "Défenseur", "Note": 8.0, "Forme": 88, "Fatigue": 39, "Buts": 1,  "Passes_D": 4,  "Distance_km": 11.2, "Vitesse_max": 32.6, "Passes_reussies": 88, "Duels_gagnes": 74, "Statut": "Titulaire"},
-        {"Num": 4,  "Joueur": "Sofyan Amrabat",     "Poste": "Milieu",    "Note": 8.3, "Forme": 90, "Fatigue": 54, "Buts": 0,  "Passes_D": 3,  "Distance_km": 12.4, "Vitesse_max": 31.0, "Passes_reussies": 92, "Duels_gagnes": 85, "Statut": "Titulaire"},
-        {"Num": 8,  "Joueur": "Azzedine Ounahi",    "Poste": "Milieu",    "Note": 8.1, "Forme": 87, "Fatigue": 46, "Buts": 3,  "Passes_D": 5,  "Distance_km": 12.1, "Vitesse_max": 31.8, "Passes_reussies": 89, "Duels_gagnes": 66, "Statut": "Titulaire"},
-        {"Num": 10, "Joueur": "Brahim Díaz",        "Poste": "Milieu",    "Note": 8.8, "Forme": 95, "Fatigue": 32, "Buts": 7,  "Passes_D": 8,  "Distance_km": 11.5, "Vitesse_max": 33.5, "Passes_reussies": 87, "Duels_gagnes": 68, "Statut": "Titulaire"},
-        {"Num": 7,  "Joueur": "Hakim Ziyech",       "Poste": "Attaquant", "Note": 8.2, "Forme": 82, "Fatigue": 61, "Buts": 6,  "Passes_D": 9,  "Distance_km": 10.7, "Vitesse_max": 31.9, "Passes_reussies": 83, "Duels_gagnes": 61, "Statut": "Titulaire"},
-        {"Num": 9,  "Joueur": "Youssef En-Nesyri",  "Poste": "Attaquant", "Note": 8.0, "Forme": 89, "Fatigue": 44, "Buts": 11, "Passes_D": 2,  "Distance_km": 10.9, "Vitesse_max": 33.1, "Passes_reussies": 76, "Duels_gagnes": 73, "Statut": "Titulaire"},
-        {"Num": 11, "Joueur": "Abde Ezzalzouli",    "Poste": "Attaquant", "Note": 7.8, "Forme": 92, "Fatigue": 28, "Buts": 5,  "Passes_D": 4,  "Distance_km": 11.4, "Vitesse_max": 34.6, "Passes_reussies": 80, "Duels_gagnes": 65, "Statut": "Titulaire"},
-        {"Num": 12, "Joueur": "Munir Mohamedi",     "Poste": "Gardien",   "Note": 7.4, "Forme": 91, "Fatigue": 12, "Buts": 0,  "Passes_D": 0,  "Distance_km": 4.9,  "Vitesse_max": 23.8, "Passes_reussies": 84, "Duels_gagnes": 72, "Statut": "Remplaçant"},
-        {"Num": 15, "Joueur": "Chadi Riad",         "Poste": "Défenseur", "Note": 7.7, "Forme": 93, "Fatigue": 20, "Buts": 1,  "Passes_D": 0,  "Distance_km": 10.2, "Vitesse_max": 31.5, "Passes_reussies": 90, "Duels_gagnes": 80, "Statut": "Remplaçant"},
-        {"Num": 17, "Joueur": "Bilal El Khannouss", "Poste": "Milieu",    "Note": 8.1, "Forme": 94, "Fatigue": 22, "Buts": 3,  "Passes_D": 6,  "Distance_km": 11.7, "Vitesse_max": 32.1, "Passes_reussies": 88, "Duels_gagnes": 64, "Statut": "Remplaçant"},
-        {"Num": 19, "Joueur": "Ayoub El Kaabi",     "Poste": "Attaquant", "Note": 8.4, "Forme": 93, "Fatigue": 25, "Buts": 13, "Passes_D": 2,  "Distance_km": 10.8, "Vitesse_max": 32.8, "Passes_reussies": 78, "Duels_gagnes": 75, "Statut": "Remplaçant"},
-        {"Num": 21, "Joueur": "Soufiane Rahimi",    "Poste": "Attaquant", "Note": 8.5, "Forme": 96, "Fatigue": 19, "Buts": 9,  "Passes_D": 6,  "Distance_km": 11.6, "Vitesse_max": 34.2, "Passes_reussies": 82, "Duels_gagnes": 69, "Statut": "Remplaçant"},
-    ]
-    return pd.DataFrame(data)
+# -------------------------------------------------------------------------
+# 2. DONNÉES DE L'ÉQUIPE (CLAIRES & PRÊTES À L'EMPLOI)
+# -------------------------------------------------------------------------
+JOUEURS = [
+    {"Num": 1,  "Nom": "Y. Bounou",     "Poste": "Gardien",   "Note": 8.5, "Forme": 95, "Buts": 0,  "Passes": 0},
+    {"Num": 2,  "Nom": "A. Hakimi",     "Poste": "Défenseur", "Note": 8.8, "Forme": 92, "Buts": 4,  "Passes": 7},
+    {"Num": 5,  "Nom": "N. Aguerd",     "Poste": "Défenseur", "Note": 8.0, "Forme": 88, "Buts": 2,  "Passes": 1},
+    {"Num": 6,  "Nom": "R. Saïss",      "Poste": "Défenseur", "Note": 7.6, "Forme": 64, "Buts": 1,  "Passes": 0},
+    {"Num": 3,  "Nom": "N. Mazraoui",   "Poste": "Défenseur", "Note": 8.1, "Forme": 89, "Buts": 1,  "Passes": 4},
+    {"Num": 4,  "Nom": "S. Amrabat",    "Poste": "Milieu",    "Note": 8.4, "Forme": 91, "Buts": 0,  "Passes": 3},
+    {"Num": 8,  "Nom": "A. Ounahi",     "Poste": "Milieu",    "Note": 8.2, "Forme": 87, "Buts": 3,  "Passes": 5},
+    {"Num": 10, "Nom": "B. Díaz",       "Poste": "Milieu",    "Note": 8.9, "Forme": 96, "Buts": 7,  "Passes": 8},
+    {"Num": 7,  "Nom": "H. Ziyech",     "Poste": "Attaquant", "Note": 8.2, "Forme": 72, "Buts": 6,  "Passes": 9},
+    {"Num": 9,  "Nom": "Y. En-Nesyri",  "Poste": "Attaquant", "Note": 8.1, "Forme": 90, "Buts": 11, "Passes": 2},
+    {"Num": 11, "Nom": "A. Ezzalzouli", "Poste": "Attaquant", "Note": 7.9, "Forme": 93, "Buts": 5,  "Passes": 4},
+    {"Num": 15, "Nom": "Chadi Riad",    "Poste": "Défenseur", "Note": 7.8, "Forme": 94, "Buts": 1,  "Passes": 0},
+    {"Num": 17, "Nom": "B. El Khannouss","Poste": "Milieu",   "Note": 8.2, "Forme": 95, "Buts": 3,  "Passes": 6},
+    {"Num": 19, "Nom": "A. El Kaabi",   "Poste": "Attaquant", "Note": 8.5, "Forme": 94, "Buts": 13, "Passes": 2},
+    {"Num": 21, "Nom": "S. Rahimi",     "Poste": "Attaquant", "Note": 8.6, "Forme": 97, "Buts": 9,  "Passes": 6},
+]
+df = pd.DataFrame(JOUEURS)
 
-df = charger_effectif()
-
-with st.sidebar:
-    st.markdown("## 🎛️ Panneau Tactique")
-    st.caption("Paramètres de simulation et filtres d'effectif")
-    st.divider()
-    formation = st.selectbox("📐 Système de Jeu", ["4-3-3 Offensif", "4-2-3-1 Équilibré", "3-5-2 Pressing Haut"], index=0)
-    intensite = st.select_slider("⚡ Intensité du Pressing", options=["Bloc Bas", "Médian", "Haut", "Gegenpressing"], value="Haut")
-    seuil_fatigue = st.slider("🩺 Seuil d'Alerte Fatigue (%)", min_value=40, max_value=85, value=60, step=5)
-    filtre_poste = st.multiselect("🏃 Filtrer par Poste", options=["Gardien", "Défenseur", "Milieu", "Attaquant"], default=["Gardien", "Défenseur", "Milieu", "Attaquant"])
-    st.divider()
-    st.info("💡 **Conseil IA :** Privilégiez les joueurs avec une forme > 85% et une fatigue < 50% pour maintenir un pressing haut.")
-
-df_filtre = df[df["Poste"].isin(filtre_poste)]
-
-st.markdown(f"""
-<div class="hero-header">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
-        <div>
-            <h1 class="hero-title">⚽ TACTICORE PRO — ANALYTICS & DÉCISION</h1>
-            <p class="hero-subtitle">Plateforme intelligente d'analyse de performance, gestion physique et optimisation tactique • Système actif : <b>{formation}</b> | Pressing : <b>{intensite}</b></p>
-        </div>
-        <div style="background:rgba(16,185,129,0.15); border:1px solid #10b981; padding:8px 16px; border-radius:999px; color:#34d399; font-weight:700; font-size:0.85rem;">
-            ● SYSTÈME OPÉRATIONNEL
-        </div>
+# -------------------------------------------------------------------------
+# 3. EN-TÊTE SIMPLE & ÉLÉGANT
+# -------------------------------------------------------------------------
+st.markdown("""
+<div class="top-banner">
+    <div>
+        <h1 class="app-name">⚽ CoachVision Pro</h1>
+        <p class="app-desc">Préparez votre composition, vérifiez la forme des joueurs et optimisez votre tactique en 1 clic.</p>
     </div>
+    <div class="status-pill">● PRÊT POUR LE MATCH</div>
 </div>
 """, unsafe_allow_html=True)
 
-note_moy = df_filtre["Note"].mean()
-forme_moy = df_filtre["Forme"].mean()
-fatigue_moy = df_filtre["Fatigue"].mean()
-total_buts = df_filtre["Buts"].sum()
+# -------------------------------------------------------------------------
+# 4. CONTRÔLES RAPIDES EN HAUT (PLUS BESOIN DE MENU CACHÉ !)
+# -------------------------------------------------------------------------
+c_ctrl1, c_ctrl2 = st.columns([1.2, 1])
 
-c1, c2, c3, c4 = st.columns(4)
-with c1:
-    st.markdown(f"""<div class="kpi-card"><div class="kpi-label">Note Moyenne Équipe</div><div class="kpi-value">{note_moy:.2f} <span style="font-size:1rem;color:#64748b;">/10</span></div><div class="kpi-delta">▲ +0.35 vs dernier match</div></div>""", unsafe_allow_html=True)
-with c2:
-    st.markdown(f"""<div class="kpi-card"><div class="kpi-label">Indice de Forme</div><div class="kpi-value">{forme_moy:.0f}%</div><div class="kpi-delta">▲ Condition optimale</div></div>""", unsafe_allow_html=True)
-with c3:
-    couleur_fat = "#ef4444" if fatigue_moy > seuil_fatigue else "#38bdf8"
+with c_ctrl1:
+    formation = st.radio(
+        "1️⃣ Choisissez votre Formation :",
+        ["4-3-3 Attaque", "4-2-3-1 Équilibre", "3-5-2 Pressing"],
+        horizontal=True
+    )
+
+with c_ctrl2:
+    style_jeu = st.radio(
+        "2️⃣ Style de Jeu :",
+        ["⚡ Pressing Haut", "⚖️ Possession", "🛡️ Contre-Attaque"],
+        horizontal=True
+    )
+
+st.markdown("<br>", unsafe_allow_html=True)
+
+# -------------------------------------------------------------------------
+# 5. ZONE PRINCIPALE : TERRAIN À GAUCHE | GESTION SIMPLE À DROITE
+# -------------------------------------------------------------------------
+col_terrain, col_droite = st.columns([1.6, 1])
+
+with col_terrain:
+    # Définition des 11 titulaires selon la formation
+    if formation == "4-3-3 Attaque":
+        onze = [
+            (6, 50, "1. Bounou", 8.5),
+            (26, 14, "3. Mazraoui", 8.1), (22, 38, "6. Saïss", 7.6), (22, 62, "5. Aguerd", 8.0), (26, 86, "2. Hakimi", 8.8),
+            (48, 28, "8. Ounahi", 8.2), (43, 50, "4. Amrabat", 8.4), (52, 72, "10. B. Díaz", 8.9),
+            (78, 16, "11. Abde", 7.9), (84, 50, "9. En-Nesyri", 8.1), (78, 84, "7. Ziyech", 8.2)
+        ]
+    elif formation == "4-2-3-1 Équilibre":
+        onze = [
+            (6, 50, "1. Bounou", 8.5),
+            (26, 14, "3. Mazraoui", 8.1), (22, 38, "6. Saïss", 7.6), (22, 62, "5. Aguerd", 8.0), (26, 86, "2. Hakimi", 8.8),
+            (44, 36, "4. Amrabat", 8.4), (44, 64, "8. Ounahi", 8.2),
+            (66, 18, "11. Abde", 7.9), (68, 50, "10. B. Díaz", 8.9), (66, 82, "7. Ziyech", 8.2),
+            (86, 50, "9. En-Nesyri", 8.1)
+        ]
+    else:
+        onze = [
+            (6, 50, "1. Bounou", 8.5),
+            (24, 24, "15. Chadi Riad", 7.8), (22, 50, "5. Aguerd", 8.0), (24, 76, "6. Saïss", 7.6),
+            (50, 12, "3. Mazraoui", 8.1), (46, 34, "4. Amrabat", 8.4), (48, 50, "8. Ounahi", 8.2), (54, 66, "10. B. Díaz", 8.9), (50, 88, "2. Hakimi", 8.8),
+            (82, 36, "21. Rahimi", 8.6), (84, 64, "19. El Kaabi", 8.5)
+        ]
+
+    # Dessin du terrain épuré
+    fig = go.Figure()
+    fig.add_shape(type="rect", x0=0, y0=0, x1=100, y1=100, fillcolor="#064e3b", line=dict(color="#10b981", width=2.5))
+    fig.add_shape(type="line", x0=50, y0=0, x1=50, y1=100, line=dict(color="rgba(255,255,255,0.4)", width=2))
+    fig.add_shape(type="circle", x0=40, y0=40, x1=60, y1=60, line=dict(color="rgba(255,255,255,0.4)", width=2))
+    fig.add_shape(type="rect", x0=0, y0=22, x1=15, y1=78, line=dict(color="rgba(255,255,255,0.4)", width=2))
+    fig.add_shape(type="rect", x0=85, y0=22, x1=100, y1=78, line=dict(color="rgba(255,255,255,0.4)", width=2))
+
+    fig.add_trace(go.Scatter(
+        x=[p[0] for p in onze],
+        y=[p[1] for p in onze],
+        mode="markers+text",
+        text=[p[2] for p in onze],
+        textposition="top center",
+        textfont=dict(color="#ffffff", size=12, family="Plus Jakarta Sans"),
+        marker=dict(
+            size=26,
+            color="#10b981",
+            line=dict(color="#ffffff", width=2.5)
+        ),
+        hovertemplate="<b>%{text}</b><br>Note : %{customdata}/10<extra></extra>",
+        customdata=[p[3] for p in onze]
+    ))
+
+    fig.update_layout(
+        xaxis=dict(range=[-2, 102], visible=False),
+        yaxis=dict(range=[-4, 106], visible=False),
+        plot_bgcolor="#090d16",
+        paper_bgcolor="rgba(0,0,0,0)",
+        height=490,
+        margin=dict(l=5, r=5, t=5, b=5)
+    )
+    st.plotly_chart(fig, use_container_width=True)
+
+with col_droite:
+    # 3 Petits KPIs clairs
+    k1, k2, k3 = st.columns(3)
+    with k1:
+        st.markdown(f'<div class="stat-box"><div class="stat-title">Note Moy.</div><div class="stat-num" style="color:#34d399;">8.3</div></div>', unsafe_allow_html=True)
+    with k2:
+        st.markdown(f'<div class="stat-box"><div class="stat-title">Forme</div><div class="stat-num" style="color:#38bdf8;">89%</div></div>', unsafe_allow_html=True)
+    with k3:
+        st.markdown(f'<div class="stat-box"><div class="stat-title">Buts</div><div class="stat-num">67</div></div>', unsafe_allow_html=True)
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("#### 🔄 Simulateur de Remplacement Rapide")
+
+    s_col1, s_col2 = st.columns(2)
+    with s_col1:
+        sortant = st.selectbox("Joueur sortant", ["R. Saïss (Forme 64%)", "H. Ziyech (Forme 72%)", "Y. En-Nesyri (Forme 90%)"])
+    with s_col2:
+        entrant = st.selectbox("Remplaçant", ["Chadi Riad (Forme 94%)", "S. Rahimi (Forme 97%)", "A. El Kaabi (Forme 94%)"])
+
+    if st.button("✅ Valider le Changement", use_container_width=True, type="primary"):
+        st.success(f"Changement enregistré : **{entrant.split(' (')[0]}** remplace **{sortant.split(' (')[0]}** !")
+
+    st.markdown("<br>", unsafe_allow_html=True)
+    st.markdown("#### 📋 État de Forme de l'Effectif")
+
+    for _, j in df.head(6).iterrows():
+        badge = f'<span class="badge-ok">Forme {j["Forme"]}%</span>' if j["Forme"] >= 80 else f'<span class="badge-warn">Fatigué ({j["Forme"]}%)</span>'
+        st.markdown(f"""
+        <div class="player-card">
+            <div>
+                <b style="color:#fff;">#{j['Num']} {j['Nom']}</b>
+                <span style="color:#94a3b8; font-size:0.82rem;"> • {j['Poste']}</span>
+            </div>
+            <div>{badge}</div>
+        </div>
+        """, unsafe_allow_html=True)
